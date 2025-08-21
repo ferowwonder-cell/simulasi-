@@ -1,0 +1,334 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Slot Simulasi By Fahry — Gratis (No Real Money)</title>
+  <style>
+    :root{--bg:#0b1220;--card:#0f1724;--accent:#ffcc00;--muted:#9aa6bd}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{background:linear-gradient(180deg,#071021 0%, #0b1220 60%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:24px}
+    .app{width:100%;max-width:880px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:20px;box-shadow:0 8px 40px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;gap:16px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 16px;color:var(--muted);font-size:13px}.game-switch {display:flex;gap:8px;align-items:center;margin-bottom:10px}
+button{background:var(--accent);border:none;color:#081024;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,204,0,0.12)}
+button.secondary{background:rgba(255,255,255,0.06);color:var(--muted);box-shadow:none}
+
+.top-row{display:flex;gap:16px;align-items:center}
+.card{background:var(--card);padding:12px;border-radius:10px;flex:1}
+
+.reels{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.reel{width:120px;height:120px;background:rgba(255,255,255,0.03);border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.slot-cell{width:100%;height:40px;display:flex;align-items:center;justify-content:center;font-size:28px;user-select:none}
+.reel-inner{position:absolute;top:0;left:0;width:100%;transition:transform 300ms cubic-bezier(.2,.9,.2,1)}
+
+.controls{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
+button:disabled{opacity:0.6;cursor:not-allowed}
+
+.info{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+.credits{font-weight:700}
+.message{color:var(--muted);font-size:14px}
+
+.legend{margin-top:14px;color:var(--muted);font-size:13px}
+.footer{margin-top:14px;color:var(--muted);font-size:12px}
+
+.bet-input {display:flex;gap:8px;align-items:center}
+.bet-input input{width:100px;padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.03);color:inherit;font-weight:700;text-align:center}
+
+/* Card game */
+.cards-grid {display:grid;grid-template-columns:repeat(5,96px);gap:12px;justify-content:center;margin:18px 0}
+.card-item{width:96px;height:140px;border-radius:8px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;position:relative;border:2px solid rgba(255,255,255,0.03)}
+.card-back{font-size:26px;color:var(--muted)}
+.card-front{font-size:32px;font-weight:800}
+.player-indicator{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
+.bomb{color:#ff4d4f}
+
+@media (max-width:640px){.reel{width:76px;height:90px}.slot-cell{height:30px;font-size:20px}.card-item{width:64px;height:96px;font-size:20px}.cards-grid{grid-template-columns:repeat(5,64px)}}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Slot Simulasi By Fahry</h1>
+        <p class="lead">Simulasi gratis — bukan perjudian nyata. Mode: Slot, Dadu, atau Kartu 2-Pemain. Klik <strong>Pilih Game</strong> untuk berganti mode.</p>
+      </div>
+    </header><div class="game-switch">
+  <button class="secondary" id="btnShowMenu">Pilih Game ▾</button>
+  <div id="gameMenu" style="display:none;background:var(--card);border-radius:8px;padding:6px;">
+    <button data-game="slot" class="secondary" style="display:block;width:100%;text-align:left;padding:6px">🎰 Slot Klasik</button>
+    <button data-game="dice" class="secondary" style="display:block;width:100%;text-align:left;padding:6px">🎲 Dadu</button>
+    <button data-game="cards" class="secondary" style="display:block;width:100%;text-align:left;padding:6px">🂠 Kartu 2-Pemain</button>
+  </div>
+  <div style="margin-left:auto;color:var(--muted);font-size:13px" id="modeLabel">Mode: <strong>Slot Klasik</strong></div>
+</div>
+
+<div class="top-row">
+  <div class="card" style="flex:0 0 260px">
+    <div style="font-size:13px;color:var(--muted)">Saldo (kredit)</div>
+    <div class="credits" id="credits">1.000</div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Taruhan (bet)</div>
+    <div class="bet-input" style="margin-top:8px">
+      <button id="bet-min" class="secondary">Min</button>
+      <input type="number" id="bet" value="10" min="1" />
+      <button id="bet-max" class="secondary">Max</button>
+    </div>
+    <div style="margin-top:8px;color:var(--muted);font-size:12px">Ketik jumlah taruhan langsung, atau tekan <em>Min</em>/<em>Max</em>.</div>
+  </div>
+
+  <div style="flex:1" class="card">
+    <!-- SLOT VIEW -->
+    <div id="view-slot">
+      <div style="text-align:center;color:var(--muted);font-size:13px">Mesin Slot (3 kolom × 3 baris)</div>
+
+      <div class="reels" id="reels">
+        <div class="reel" data-index="0">
+          <div class="reel-inner" id="inner-0">
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍋</div>
+            <div class="slot-cell">🍇</div>
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍋</div>
+            <div class="slot-cell">🍇</div>
+            <div class="slot-cell">🔔</div>
+            <div class="slot-cell">⭐</div>
+            <div class="slot-cell">7️⃣</div>
+          </div>
+        </div>
+
+        <div class="reel" data-index="1">
+          <div class="reel-inner" id="inner-1">
+            <div class="slot-cell">🍋</div>
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍇</div>
+            <div class="slot-cell">🍋</div>
+            <div class="slot-cell">🔔</div>
+            <div class="slot-cell">⭐</div>
+            <div class="slot-cell">7️⃣</div>
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍋</div>
+          </div>
+        </div>
+
+        <div class="reel" data-index="2">
+          <div class="reel-inner" id="inner-2">
+            <div class="slot-cell">🍇</div>
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍋</div>
+            <div class="slot-cell">🔔</div>
+            <div class="slot-cell">⭐</div>
+            <div class="slot-cell">7️⃣</div>
+            <div class="slot-cell">🍇</div>
+            <div class="slot-cell">🍒</div>
+            <div class="slot-cell">🍋</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls" id="slot-controls">
+        <button id="spinBtn">SPIN</button>
+        <button id="autoBtn">AUTO x10</button>
+        <button id="resetBtn">RESET</button>
+      </div>
+
+      <div class="info">
+        <div class="message" id="message">Pemenang: -</div>
+        <div style="text-align:right;color:var(--muted);font-size:13px">3 simbol di <strong>baris tengah</strong> untuk kemenangan besar.</div>
+      </div>
+
+      <div class="legend">
+        Aturan singkat: 3 simbol sama (baris tengah) = Menang besar. 2 simbol sama = Menang kecil. 7️⃣ 7️⃣ 7️⃣ = Jackpot.
+      </div>
+    </div>
+
+    <!-- DICE VIEW -->
+    <div id="view-dice" style="display:none">
+      <div style="display:flex;justify-content:center;gap:12px;margin:18px 0">
+        <div class="reel" style="width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:36px" id="diceFace1">⚄</div>
+        <div class="reel" style="width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:36px" id="diceFace2">⚂</div>
+      </div>
+      <div class="controls">
+        <button id="rollBtn">KOCOK</button>
+      </div>
+      <div class="info">
+        <div class="message" id="diceMessage">Pemenang: -</div>
+        <div style="text-align:right;color:var(--muted);font-size:13px">Aturan: Dua dadu, sama = menang kecil, kedua 6 = menang besar.</div>
+      </div>
+    </div>
+
+    <!-- CARDS VIEW -->
+    <div id="view-cards" style="display:none">
+      <div style="text-align:center;color:var(--muted);font-size:13px">Kartu 2-Pemain — ada 10 kartu acak (2 baris). Hati-hati: 3 kartu berisi BOM!</div>
+      <div class="cards-grid" id="cardsContainer">
+        <!-- cards injected here -->
+      </div>
+      <div class="player-indicator" id="playerIndicator">
+        <div id="p1">Pemain 1: <strong id="p1score">0</strong></div>
+        <div id="turnInfo" style="color:var(--muted)">Giliran: <strong id="currentPlayer">Pemain 1</strong></div>
+        <div id="p2">Pemain 2: <strong id="p2score">0</strong></div>
+      </div>
+      <div class="controls" style="justify-content:center;margin-top:8px">
+        <button id="newCardGame" class="secondary">Game Baru</button>
+      </div>
+      <div style="margin-top:10px;color:var(--muted);font-size:13px;text-align:center" id="cardResult">-</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">Catatan: Ini hanya simulasi permainan untuk hiburan — bukan taruhan nyata, tidak melibatkan uang asli.</div>
+
+  </div>  <script>
+    (function(){
+      // --- Shared ---
+      const creditsEl = document.getElementById('credits');
+      const betInput = document.getElementById('bet');
+      const betMinBtn = document.getElementById('bet-min');
+      const betMaxBtn = document.getElementById('bet-max');
+      const resetBtn = document.getElementById('resetBtn');
+      let credits = 1000;
+      function updateUI(){ creditsEl.textContent = credits.toLocaleString(); if(betInput.value===''||isNaN(parseInt(betInput.value))) betInput.value=1; }
+
+      // --- Slot (kept same as before) ---
+      const symbols = ['🍒','🍋','🍇','🔔','⭐','7️⃣'];
+      const spinBtn = document.getElementById('spinBtn');
+      const autoBtn = document.getElementById('autoBtn');
+      const messageEl = document.getElementById('message');
+
+      function randSymbol(){ return symbols[Math.floor(Math.random()*symbols.length)]; }
+      function fillReelInner(id){ const inner = document.getElementById('inner-'+id); const cells=[]; for(let i=0;i<9;i++) cells.push(randSymbol()); inner.innerHTML = cells.map(s=>`<div class="slot-cell">${s}</div>`).join(''); }
+      for(let i=0;i<3;i++) fillReelInner(i);
+
+      function getBet(){ const v=parseInt(betInput.value,10); return isNaN(v)||v<1?1:Math.floor(v); }
+
+      let isSpinning=false;
+      function spinOnce(){ if(isSpinning) return; const bet=getBet(); if(credits<bet){ messageEl.textContent='Kredit tidak cukup.'; return; } isSpinning=true; spinBtn.disabled=true; autoBtn.disabled=true; resetBtn.disabled=true; credits-=bet; updateUI(); messageEl.textContent='Memutar...';
+        const spinDur=1500; const start=Date.now(); for(let i=0;i<3;i++){ document.getElementById('inner-'+i).style.transition='none'; }
+        const cycle=setInterval(()=>{ for(let i=0;i<3;i++){ const inner=document.getElementById('inner-'+i); const cells=[]; for(let k=0;k<9;k++) cells.push(randSymbol()); inner.innerHTML = cells.map(s=>`<div class="slot-cell">${s}</div>`).join(''); inner.style.transform = `translateY(-${1*40}px)`; } if(Date.now()-start>spinDur) clearInterval(cycle); },80);
+        setTimeout(()=>{ const finals=[]; for(let r=0;r<3;r++) finals.push([randSymbol(),randSymbol(),randSymbol()]); stopReel(0,finals[0]); setTimeout(()=>stopReel(1,finals[1]),200); setTimeout(()=>stopReel(2,finals[2]),420); setTimeout(()=>{ const mid=[]; for(let i=0;i<3;i++){ const inner=document.getElementById('inner-'+i); const cells=Array.from(inner.children).map(c=>c.innerHTML); mid.push(cells[4]); } evaluate(mid,bet); isSpinning=false; spinBtn.disabled=false; autoBtn.disabled=false; resetBtn.disabled=false; },1100); },200);
+      }
+
+      function stopReel(reelIndex, finalSymbols){ const inner=document.getElementById('inner-'+reelIndex); const cells=Array.from(inner.children).map(c=>c.innerHTML); cells[3]=finalSymbols[0]; cells[4]=finalSymbols[1]; cells[5]=finalSymbols[2]; inner.innerHTML = cells.map(s=>`<div class="slot-cell">${s}</div>`).join(''); const cellHeight=inner.children[0].offsetHeight||40; const targetY=-(4*cellHeight); inner.style.transition='transform 600ms cubic-bezier(.2,.9,.2,1)'; inner.style.transform=`translateY(${targetY}px)`; }
+
+      function evaluate(mid,bet){ messageEl.textContent='-'; if(mid[0]===mid[1] && mid[1]===mid[2]){ let payout=0; if(mid[0]==='7️⃣') payout=bet*100; else if(mid[0]==='⭐') payout=bet*20; else if(mid[0]==='🔔') payout=bet*10; else payout=bet*5; credits += payout + bet; messageEl.textContent = `3x ${mid[0]}! Menang ${payout.toLocaleString()} kredit 🎉`; } else if(mid[0]===mid[1] || mid[1]===mid[2] || mid[0]===mid[2]){ const payout = Math.floor(bet*1.5); credits += payout; messageEl.textContent = `2 simbol sama — Menang kecil ${payout} kredit ✨`; } else { messageEl.textContent='Tidak menang. Coba lagi!'; } updateUI(); }
+
+      spinBtn.addEventListener('click', spinOnce);
+      autoBtn.addEventListener('click', async ()=>{ if(isSpinning) return; autoBtn.disabled=true; for(let i=0;i<10;i++){ if(credits<getBet()) break; await new Promise(res=>{ spinOnce(); const wait=setInterval(()=>{ if(!isSpinning){ clearInterval(wait); res(); } },50); }); } autoBtn.disabled=false; });
+
+      betMinBtn.addEventListener('click', ()=>{ betInput.value = 1; });
+      betMaxBtn.addEventListener('click', ()=>{ betInput.value = credits; });
+
+      resetBtn.addEventListener('click', ()=>{ credits=1000; betInput.value=10; updateUI(); messageEl.textContent='Reset kredit ke 1.000.'; });
+
+      // --- Game menu / switching ---
+      const btnShowMenu = document.getElementById('btnShowMenu');
+      const gameMenu = document.getElementById('gameMenu');
+      const modeLabel = document.getElementById('modeLabel');
+      const viewSlot = document.getElementById('view-slot');
+      const viewDice = document.getElementById('view-dice');
+      const viewCards = document.getElementById('view-cards');
+
+      btnShowMenu.addEventListener('click', ()=>{ gameMenu.style.display = gameMenu.style.display === 'none' ? 'block' : 'none'; });
+      gameMenu.querySelector('[data-game="slot"]').addEventListener('click', ()=> setGame('slot'));
+      gameMenu.querySelector('[data-game="dice"]').addEventListener('click', ()=> setGame('dice'));
+      gameMenu.querySelector('[data-game="cards"]').addEventListener('click', ()=> setGame('cards'));
+
+      function setGame(mode){ if(mode==='slot'){ viewSlot.style.display='block'; viewDice.style.display='none'; viewCards.style.display='none'; modeLabel.innerHTML = 'Mode: <strong>Slot Klasik</strong>'; } else if(mode==='dice'){ viewSlot.style.display='none'; viewDice.style.display='block'; viewCards.style.display='none'; modeLabel.innerHTML = 'Mode: <strong>Dadu</strong>'; } else { viewSlot.style.display='none'; viewDice.style.display='none'; viewCards.style.display='block'; modeLabel.innerHTML = 'Mode: <strong>Kartu 2-Pemain</strong>'; } gameMenu.style.display='none'; }
+
+      // --- Dice logic ---
+      const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+      const diceFace1 = document.getElementById('diceFace1');
+      const diceFace2 = document.getElementById('diceFace2');
+      const rollBtn = document.getElementById('rollBtn');
+      const diceMessage = document.getElementById('diceMessage');
+
+      function rollDice(){ const bet=getBet(); if(credits<bet){ diceMessage.textContent='Kredit tidak cukup.'; return; } credits-=bet; updateUI(); diceMessage.textContent='Mengocok...'; let t=0; const anim=setInterval(()=>{ diceFace1.textContent=diceFaces[Math.floor(Math.random()*6)]; diceFace2.textContent=diceFaces[Math.floor(Math.random()*6)]; if(++t>10){ clearInterval(anim); finalize(); } },80); function finalize(){ const a=1+Math.floor(Math.random()*6); const b=1+Math.floor(Math.random()*6); diceFace1.textContent=diceFaces[a-1]; diceFace2.textContent=diceFaces[b-1]; if(a===6 && b===6){ const payout=bet*10; credits+=payout+bet; diceMessage.textContent=`Dadu ${a} & ${b}. JACKPOT! Menang ${payout.toLocaleString()} kredit 🔥`; } else if(a===b){ const payout=bet*2; credits+=payout; diceMessage.textContent=`Dadu ${a} & ${b}. Menang kecil ${payout.toLocaleString()} kredit ✨`; } else { diceMessage.textContent=`Dadu ${a} & ${b}. Tidak menang.`; } updateUI(); } }
+      rollBtn.addEventListener('click', rollDice);
+
+      // --- Cards 2-player mode (updated: 10 cards, 3 bombs) ---
+      const cardsContainer = document.getElementById('cardsContainer');
+      const currentPlayerEl = document.getElementById('currentPlayer');
+      const p1scoreEl = document.getElementById('p1score');
+      const p2scoreEl = document.getElementById('p2score');
+      const cardResultEl = document.getElementById('cardResult');
+      const newCardGameBtn = document.getElementById('newCardGame');
+
+      let cardValues = []; // length 10
+      let revealed = []; // bool
+      let bombs = []; // bool
+      let turn = 1; // 1 or 2
+      let p1Sum = 0, p2Sum = 0;
+      let gameOver = false;
+
+      function shuffleCards(){
+        cardValues = []; revealed = []; bombs = [];
+        p1Sum = 0; p2Sum = 0; p1scoreEl.textContent = '0'; p2scoreEl.textContent = '0'; cardResultEl.textContent = '-'; turn = 1; gameOver = false; currentPlayerEl.textContent = 'Pemain 1';
+        // generate 10 random numbers 1..10
+        for(let i=0;i<10;i++){ cardValues.push(1 + Math.floor(Math.random()*10)); revealed.push(false); bombs.push(false); }
+        // place 3 bombs at random distinct positions
+        const idxs = [];
+        while(idxs.length < 3){ const r = Math.floor(Math.random()*10); if(!idxs.includes(r)) idxs.push(r); }
+        idxs.forEach(i=>{ bombs[i] = true; });
+        renderCards();
+      }
+
+      function renderCards(){
+        cardsContainer.innerHTML = '';
+        for(let i=0;i<10;i++){
+          const ci = document.createElement('div'); ci.className='card-item'; ci.dataset.index = i;
+          if(revealed[i]){
+            if(bombs[i]){ ci.innerHTML = `<div class="card-front bomb">💣</div>`; ci.style.cursor='default'; ci.style.background='linear-gradient(180deg,rgba(255,0,0,0.06),rgba(255,0,0,0.03))'; }
+            else { ci.innerHTML = `<div class="card-front">${cardValues[i]}</div>`; ci.style.cursor='default'; ci.style.background='linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))'; }
+          } else {
+            ci.innerHTML = `<div class="card-back">🔒</div>`;
+            ci.addEventListener('click', ()=> onCardClick(i));
+          }
+          cardsContainer.appendChild(ci);
+        }
+      }
+
+      function onCardClick(i){
+        if(gameOver) return;
+        if(revealed[i]) return;
+        revealed[i] = true; renderCards();
+        // if bomb -> immediate lose for current player
+        if(bombs[i]){
+          gameOver = true;
+          const loser = turn; const winner = turn===1?2:1;
+          cardResultEl.textContent = `💥 Pemain ${loser} membuka BOM. Pemenang: Pemain ${winner}!`;
+          // reveal all bombs
+          for(let k=0;k<10;k++) if(bombs[k]) revealed[k]=true;
+          renderCards();
+          return;
+        }
+        // otherwise assign value
+        const v = cardValues[i];
+        if(turn===1){ p1Sum += v; p1scoreEl.textContent = p1Sum; }
+        else { p2Sum += v; p2scoreEl.textContent = p2Sum; }
+        // check if all non-bomb cards revealed -> game over or all cards revealed
+        if(revealed.filter(x=>x).length === 10){ // all opened
+          determineWinner(); return;
+        }
+        // switch turn
+        turn = turn===1?2:1; currentPlayerEl.textContent = turn===1? 'Pemain 1' : 'Pemain 2';
+      }
+
+      function determineWinner(){
+        gameOver = true;
+        // if any bomb was revealed earlier handled above. Here no bombs revealed.
+        if(p1Sum > p2Sum) cardResultEl.textContent = `Pemenang: Pemain 1 ( ${p1Sum} vs ${p2Sum} ) 🎉`;
+        else if(p2Sum > p1Sum) cardResultEl.textContent = `Pemenang: Pemain 2 ( ${p2Sum} vs ${p1Sum} ) 🎉`;
+        else cardResultEl.textContent = `Seri! (${p1Sum} - ${p2Sum})`;
+      }
+
+      newCardGameBtn.addEventListener('click', ()=>{ shuffleCards(); });
+
+      // init
+      updateUI(); shuffleCards();
+
+    })();
+  </script></body>
+</html>
